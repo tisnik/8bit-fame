@@ -1,0 +1,6 @@
+PROC HELLO()
+   DO
+       PRINTE("Hello, world!")
+   OD
+RETURN
+
