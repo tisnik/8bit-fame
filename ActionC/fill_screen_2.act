@@ -1,0 +1,17 @@
+PROC FILL()
+    CARD GFXMEM=88
+    CARD I
+    CARD POINTER ADR
+
+    ADR=GFXMEM
+
+    FOR I=1 TO 40*5
+    DO
+        ADR^=33
+        ADR==+1
+    OD
+
+    DO
+    OD
+RETURN
+
