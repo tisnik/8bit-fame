@@ -52,7 +52,7 @@ clean:
 .PHONY: all clean
 
 %.xex:	%.act
-	${COMPILER} --runtime standalone $<
+	${COMPILER} --runtime standalone $< --listing $*_mad.asm
 
 %.obj:	%.xex
 	tail -c +7 $< | head -c -6 > $@
