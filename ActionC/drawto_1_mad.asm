@@ -30,26 +30,26 @@ ACTIONC_ORIGIN = $3000
 
 ; ===== PROC MAIN $3000..$3020 =====
 proc_MAIN:
-; 1:1 routine MAIN | PROC MAIN()
+; 11:1 routine MAIN | PROC MAIN()
         JMP.A loc_MAIN_1                     ; $3000: 4C 03 30
 loc_MAIN_1:
-; 2:4 statement call | GRAPHICS(7)
+; 12:4 statement call | GRAPHICS(7)
         LDA #$07                             ; $3003: A9 07
         JSR.A proc_resident_Graphics         ; $3005: 20 0A 31 ; ACTION.RUNTIME.RESIDENT::Graphics
-; 3:4 statement assignment | COLOR=1
+; 13:4 statement assignment | COLOR=1
         LDY #$01                             ; $3008: A0 01
         STY.A $02FD                          ; $300A: 8C FD 02
-; 4:4 statement call | PLOT(10,0)
+; 14:4 statement call | PLOT(10,0)
         LDY #$00                             ; $300D: A0 00
         LDX #$00                             ; $300F: A2 00
         LDA #$0A                             ; $3011: A9 0A
         JSR.A proc_resident_Plot             ; $3013: 20 63 31 ; ACTION.RUNTIME.RESIDENT::Plot
-; 5:4 statement call | DRAWTO(10,79)
+; 15:4 statement call | DRAWTO(10,79)
         LDY #$4F                             ; $3016: A0 4F
         LDX #$00                             ; $3018: A2 00
         LDA #$0A                             ; $301A: A9 0A
         JSR.A proc_resident_DrawTo           ; $301C: 20 5B 31 ; ACTION.RUNTIME.RESIDENT::DrawTo
-; 6:1 statement return | RETURN
+; 16:1 statement return | RETURN
         RTS                                  ; $301F: 60
 ; ===== END PROC MAIN =====
 ; ===== PROC ACTION.RUNTIME.RESIDENT::Clos $3020..$3028 =====
