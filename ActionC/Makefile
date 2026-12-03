@@ -7,7 +7,9 @@ execs := \
 	drawto_2.xex \
 	drawto_3.xex \
 	hello.xex \
+	hello2.xex \
 	inc.xex \
+	inc_long.xex \
 	lsh.xex \
 	multiply.xex \
 	rsh.xex \
@@ -20,7 +22,9 @@ execs := \
 	fill_screen_1.xex \
 	fill_screen_2.xex \
 	fill_screen_3.xex \
-	fill_screen_4.xex
+	fill_screen_4.xex \
+	fill_screen_5.xex \
+	fill_screen_6.xex
 
 asms := color1.asm \
 	color2.asm \
@@ -28,7 +32,9 @@ asms := color1.asm \
 	drawto_2.asm \
 	drawto_3.asm \
 	hello.asm \
+	hello2.asm \
 	inc.asm \
+	inc_long.asm \
 	lsh.asm \
 	multiply.asm \
 	rsh.asm \
@@ -41,7 +47,9 @@ asms := color1.asm \
 	fill_screen_1.asm \
 	fill_screen_2.asm \
 	fill_screen_3.asm \
-	fill_screen_4.asm
+	fill_screen_4.asm \
+	fill_screen_5.asm \
+	fill_screen_6.asm
 
 all: $(execs) $(asms)
 
@@ -50,6 +58,12 @@ clean:
 	rm -f *.asm
 
 .PHONY: all clean
+
+fill_screen_5.xex:	fill_screen_5.act
+	${COMPILER} --mode optimized --runtime standalone $< --listing fill_screen_5_mad.asm
+
+fill_screen_6.xex:	fill_screen_6.act
+	${COMPILER} --mode mir6502 --runtime standalone $< --listing fill_screen_6_mad.asm
 
 %.xex:	%.act
 	${COMPILER} --runtime standalone $< --listing $*_mad.asm
