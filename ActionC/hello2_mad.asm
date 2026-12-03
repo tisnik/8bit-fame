@@ -18,24 +18,24 @@ ACTIONC_ORIGIN = $3000
 
 ; ===== PROC HELLO $3000..$301F =====
 proc_HELLO:
-; 1:1 routine HELLO | PROC HELLO()
+; 11:1 routine HELLO | PROC HELLO()
         JMP.A loc_HELLO_1                    ; $3000: 4C 03 30
 loc_HELLO_1:
-; 3:8 statement call | PRINTE("Hello, world!")
+; 13:8 statement call | PRINTE("Hello, world!")
         JMP.A loc_HELLO_3                    ; $3003: 4C 14 30
-; 3:15 storage inline string literal | PRINTE("Hello, world!")
+; 13:15 storage inline string literal | PRINTE("Hello, world!")
 ; ===== DATA inline string literal $3006 =====
 loc_HELLO_2:
         .BYTE $0D,$48,$65,$6C,$6C,$6F,$2C,$20 ; $3006: 0D 48 65 6C 6C 6F 2C 20
         .BYTE $77,$6F,$72,$6C,$64,$21        ; $300E: 77 6F 72 6C 64 21
 loc_HELLO_3:
-; 3:8 statement call | PRINTE("Hello, world!")
+; 13:8 statement call | PRINTE("Hello, world!")
         LDX #>(loc_HELLO_2)                  ; $3014: A2 30
         LDA #<(loc_HELLO_2)                  ; $3016: A9 06
         JSR.A proc_resident_PrintE           ; $3018: 20 94 30 ; ACTION.RUNTIME.RESIDENT::PrintE
-; 2:4 statement do-until | DO
+; 12:4 statement do-until | DO
         JMP.A loc_HELLO_1                    ; $301B: 4C 03 30
-; 5:1 statement return | RETURN
+; 15:1 statement return | RETURN
         RTS                                  ; $301E: 60
 ; ===== END PROC HELLO =====
 ; ===== PROC ACTION.RUNTIME.RESIDENT::XIOstr $301F..$3054 =====
