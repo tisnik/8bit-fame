@@ -18,22 +18,22 @@ local_SPRITE_GRACTL = $D01D
 
 ; ===== PROC SPRITE $3000..$3018 =====
 proc_SPRITE:
-; 1:1 routine SPRITE | PROC SPRITE()
+; 11:1 routine SPRITE | PROC SPRITE()
         JMP.A loc_SPRITE_1                   ; $3000: 4C 03 30
 loc_SPRITE_1:
-; 8:5 statement assignment | HPOSP0=128
+; 18:5 statement assignment | HPOSP0=128
         LDA #$80                             ; $3003: A9 80
         STA.A local_SPRITE_GTIA              ; $3005: 8D 00 D0
-; 9:5 statement assignment | PCOLR0=5 LSH 4+8
+; 19:5 statement assignment | PCOLR0=5 LSH 4+8
         LDA #$58                             ; $3008: A9 58
         STA.A local_SPRITE_PCOLR0            ; $300A: 8D C0 02
-; 10:5 statement assignment | GRAFP0=$FF
+; 20:5 statement assignment | GRAFP0=$FF
         LDA #$FF                             ; $300D: A9 FF
         STA.A local_SPRITE_GRAFP0            ; $300F: 8D 0D D0
-; 11:5 statement assignment | GRACTL=0
+; 21:5 statement assignment | GRACTL=0
         LDY #$00                             ; $3012: A0 00
         STY.A local_SPRITE_GRACTL            ; $3014: 8C 1D D0
-; 12:1 statement return | RETURN
+; 22:1 statement return | RETURN
         RTS                                  ; $3017: 60
 ; ===== END PROC SPRITE =====
         .BYTE $60                            ; $3018: 60
