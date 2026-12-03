@@ -33,10 +33,10 @@ local_WAITKEY_CONSOL = $D01F
 
 ; ===== PROC WAITKEY $3000..$3011 =====
 proc_WAITKEY:
-; 1:1 routine WAITKEY | PROC WAITKEY()
+; 11:1 routine WAITKEY | PROC WAITKEY()
         JMP.A loc_WAITKEY_1                  ; $3000: 4C 03 30
 loc_WAITKEY_1:
-; 3:5 statement while | WHILE CONSOL>6
+; 13:5 statement while | WHILE CONSOL>6
         LDA #$06                             ; $3003: A9 06
         CMP.A local_WAITKEY_CONSOL           ; $3005: CD 1F D0
         BCC loc_WAITKEY_2                    ; $3008: 90 03
@@ -44,27 +44,27 @@ loc_WAITKEY_1:
 loc_WAITKEY_2:
         JMP.A loc_WAITKEY_1                  ; $300D: 4C 03 30
 loc_WAITKEY_3:
-; 6:1 statement return | RETURN
+; 16:1 statement return | RETURN
         RTS                                  ; $3010: 60
 ; ===== END PROC WAITKEY =====
 ; ===== PROC MAIN $3011..$306F entry $3014 =====
-; 10:1 declaration MAIN storage | PROC MAIN()
+; 20:1 declaration MAIN storage | PROC MAIN()
 ; ===== DATA MAIN storage $3011 =====
 local_MAIN_X:
         .BYTE $00,$00                        ; $3011: 00 00
 local_MAIN_C:
         .BYTE $00                            ; $3013: 00
 proc_MAIN:
-; 10:1 routine MAIN | PROC MAIN()
+; 20:1 routine MAIN | PROC MAIN()
         JMP.A loc_MAIN_1                     ; $3014: 4C 17 30
 loc_MAIN_1:
-; 14:4 statement call | GRAPHICS(7)
+; 24:4 statement call | GRAPHICS(7)
         LDA #$07                             ; $3017: A9 07
         JSR.A proc_resident_Graphics         ; $3019: 20 59 31 ; ACTION.RUNTIME.RESIDENT::Graphics
-; 16:4 statement assignment | C=0
+; 26:4 statement assignment | C=0
         LDY #$00                             ; $301C: A0 00
         STY.A local_MAIN_C                   ; $301E: 8C 13 30
-; 17:4 statement for | FOR X=10 TO 150 STEP 5
+; 27:4 statement for | FOR X=10 TO 150 STEP 5
         STY.A local_MAIN_X+1                 ; $3021: 8C 12 30
         LDA #$0A                             ; $3024: A9 0A
         STA.A local_MAIN_X                   ; $3026: 8D 11 30
@@ -76,22 +76,22 @@ loc_MAIN_2:
         BCS loc_MAIN_3                       ; $3033: B0 03
         JMP.A loc_MAIN_4                     ; $3035: 4C 6B 30
 loc_MAIN_3:
-; 19:8 statement assignment | COLOR=C
+; 29:8 statement assignment | COLOR=C
         LDA.A local_MAIN_C                   ; $3038: AD 13 30
         STA.A $02FD                          ; $303B: 8D FD 02
-; 20:8 statement assignment | C=C+1
+; 30:8 statement assignment | C=C+1
         INC.A local_MAIN_C                   ; $303E: EE 13 30
-; 21:8 statement call | PLOT(X, 0)
+; 31:8 statement call | PLOT(X, 0)
         LDY #$00                             ; $3041: A0 00
         LDX.A local_MAIN_X+1                 ; $3043: AE 12 30
         LDA.A local_MAIN_X                   ; $3046: AD 11 30
         JSR.A proc_resident_Plot             ; $3049: 20 B2 31 ; ACTION.RUNTIME.RESIDENT::Plot
-; 22:8 statement call | DRAWTO(X, 70)
+; 32:8 statement call | DRAWTO(X, 70)
         LDY #$46                             ; $304C: A0 46
         LDX.A local_MAIN_X+1                 ; $304E: AE 12 30
         LDA.A local_MAIN_X                   ; $3051: AD 11 30
         JSR.A proc_resident_DrawTo           ; $3054: 20 AA 31 ; ACTION.RUNTIME.RESIDENT::DrawTo
-; 17:4 statement for | FOR X=10 TO 150 STEP 5
+; 27:4 statement for | FOR X=10 TO 150 STEP 5
         LDA.A local_MAIN_X                   ; $3057: AD 11 30
         CLC                                  ; $305A: 18
         ADC #$05                             ; $305B: 69 05
@@ -101,9 +101,9 @@ loc_MAIN_3:
         STA.A local_MAIN_X+1                 ; $3065: 8D 12 30
         JMP.A loc_MAIN_2                     ; $3068: 4C 29 30
 loc_MAIN_4:
-; 26:4 statement call | WAITKEY()
+; 36:4 statement call | WAITKEY()
         JSR.A proc_WAITKEY                   ; $306B: 20 00 30 ; WAITKEY
-; 27:1 statement return | RETURN
+; 37:1 statement return | RETURN
         RTS                                  ; $306E: 60
 ; ===== END PROC MAIN =====
 ; ===== PROC ACTION.RUNTIME.RESIDENT::Clos $306F..$3077 =====

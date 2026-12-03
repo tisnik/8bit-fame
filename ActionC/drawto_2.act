@@ -1,3 +1,13 @@
+; Action! lanugage and ActionC cross compiler
+; -------------------------------------------
+;
+; This example is used in an article:
+;
+; ActionC: moderní cross překladač jazyka Action nejenom pro procesory MOS 6502
+; https://www.root.cz/clanky/actionc-moderni-cross-prekladac-jazyka-action-nejenom-pro-procesory-mos-6502/
+
+
+
 PROC WAITKEY()
     BYTE CONSOL=$D01F
     WHILE CONSOL>6
