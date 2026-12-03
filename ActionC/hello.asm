@@ -1,5 +1,5 @@
 ; da65 V2.18 - Fedora 2.19-15.fc44
-; Created:    2026-11-29 20:59:40
+; Created:    2026-12-02 16:43:54
 ; Input file: hello.obj
 ; Page:       1
 
@@ -10,11 +10,12 @@ L000A           := $000A
 L2164           := $2164
 L3003           := $3003
 L3014           := $3014
-L301C           := $301C
-L3051           := $3051
-L306B           := $306B
-L3078           := $3078
-L3091           := $3091
+L301B           := $301B
+L301F           := $301F
+L3054           := $3054
+L306E           := $306E
+L307B           := $307B
+L3094           := $3094
 L6F6C           := $6F6C
 LE456           := $E456
         jmp     L3003
@@ -31,7 +32,9 @@ LE456           := $E456
 
         ldx     #$30
         lda     #$06
-        jsr     L3091
+        jsr     L3094
+        jmp     L301B
+
         rts
 
         asl     a
@@ -68,7 +71,7 @@ LFFB1:  rts
         ldx     #$00
         stx     $A3
         ldy     #$09
-        jsr     L301C
+        jsr     L301F
         bne     LFFCB
         lda     #$0B
         sta     $0342,x
@@ -83,7 +86,7 @@ LFFCB:  rts
         stx     $04C1
         ldy     #$80
         tya
-        jmp     L306B
+        jmp     L306E
 
         bpl     LFFF1
         cpy     #$88
@@ -91,7 +94,7 @@ LFFCB:  rts
         tya
         cpy     #$80
         beq     LFFF5
-        jmp     L306B
+        jmp     L306E
 
 LFFE7:  txa
         lsr     a
@@ -107,8 +110,8 @@ LFFF1:  rts
         tax
 LFFF5:  ldy     $A1
         lda     $B7
-        jsr     L3051
-        jmp     L3078
+        jsr     L3054
+        jmp     L307B
 
         rts
 
