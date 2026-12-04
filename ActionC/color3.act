@@ -1,0 +1,8 @@
+PROC COLOR()
+   ASM
+      LDA #42
+      STA $02C6
+   ENDASM
+RETURN
+
+
