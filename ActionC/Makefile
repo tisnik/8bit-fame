@@ -3,6 +3,7 @@ COMPILER=actionc
 execs := \
 	color1.xex \
 	color2.xex \
+	color3.xex \
 	drawto_1.xex \
 	drawto_2.xex \
 	drawto_3.xex \
@@ -24,10 +25,13 @@ execs := \
 	fill_screen_3.xex \
 	fill_screen_4.xex \
 	fill_screen_5.xex \
-	fill_screen_6.xex
+	fill_screen_6.xex \
+	fill_screen_7.xex \
+	fill_screen_8.xex
 
 asms := color1.asm \
 	color2.asm \
+	color3.asm \
 	drawto_1.asm \
 	drawto_2.asm \
 	drawto_3.asm \
@@ -49,7 +53,9 @@ asms := color1.asm \
 	fill_screen_3.asm \
 	fill_screen_4.asm \
 	fill_screen_5.asm \
-	fill_screen_6.asm
+	fill_screen_6.asm \
+	fill_screen_7.asm \
+	fill_screen_8.asm
 
 all: $(execs) $(asms)
 
