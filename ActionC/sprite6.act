@@ -1,0 +1,61 @@
+PROC WSYNC()
+    BYTE CLK=$14
+    BYTE OLD
+    OLD=CLK
+    WHILE OLD=CLK 
+        DO
+        OD
+RETURN       
+
+BYTE ARRAY sprite_data(8)=[24, 60, 126, 219, 255, 36, 90, 165]
+
+PROC SET_SPRITE_BITMAP()
+    BYTE PMBASE = $D407
+    BYTE SDMCTL = $022f
+    PMBASE = 152                ; pametová stranka cislo 152
+
+    ASM
+        addr = 152*256
+        ldx #8                  ; zacneme na hodnote o 1 vyssi
+next_line:
+        lda sprite_data-1, x    ; nacist
+        sta addr+512+64, x      ; ulozit byte
+        dex                     ; snizit offset + nastavit priznaky
+        bne next_line           ; dalsi byte spritu
+    ENDASM
+
+    SDMCTL = 46                 ; povoleni PMG DMA
+RETURN
+
+PROC SPRITE()
+    BYTE X
+    CARD GTIA=$D000
+    BYTE HPOSP0=$D000
+    BYTE PCOLR0=$02C0 
+    BYTE GRAFP0=$D00D
+    BYTE GRACTL=$D01D
+    BYTE STICK0=$0278
+
+    SET_SPRITE_BITMAP()
+
+    HPOSP0=128
+    PCOLR0=5 LSH 4+8
+    GRAFP0=$FF
+    GRACTL=3
+
+    X=128
+ 
+    DO
+       IF STICK0=11 THEN
+          X=X-1
+       FI
+       IF STICK0=7 THEN
+          X=X+1
+       FI
+       HPOSP0=X
+       WSYNC()
+    OD
+
+RETURN
+
+
