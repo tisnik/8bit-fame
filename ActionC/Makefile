@@ -20,6 +20,9 @@ execs := \
 	sprite1.xex \
 	sprite2.xex \
 	sprite3.xex \
+	sprite4.xex \
+	sprite5.xex \
+	sprite6.xex \
 	fill_screen_1.xex \
 	fill_screen_2.xex \
 	fill_screen_3.xex \
@@ -48,6 +51,9 @@ asms := color1.asm \
 	sprite1.asm \
 	sprite2.asm \
 	sprite3.asm \
+	sprite4.asm \
+	sprite5.asm \
+	sprite6.asm \
 	fill_screen_1.asm \
 	fill_screen_2.asm \
 	fill_screen_3.asm \
