@@ -3,12 +3,12 @@ PROC FILL()
     BYTE I
     BYTE POINTER ADR
 
-    ADR=GFXMEM
+    ADR=GFXMEM+40*5-1
 
-    FOR I=0 TO 40*5-1
+    FOR I=40*5-1 TO 0 STEP -1
     DO
         ADR^=33
-        ADR==+1
+        ADR==-1
     OD
 
     DO

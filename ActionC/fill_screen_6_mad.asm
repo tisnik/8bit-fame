@@ -13,29 +13,34 @@ ACTIONC_ORIGIN = $3000
 local_FILL_I = $00A0
 local_FILL_ADR = $00A1
 
-; ===== PROC FILL $3000..$3023 =====
+; ===== PROC FILL $3000..$302D =====
 proc_FILL:
 ; 1:1 routine FILL | PROC FILL()
         LDA.Z $58                            ; $3000: A5 58
-        STA.Z local_FILL_ADR                 ; $3002: 85 A1
-        LDA.Z $59                            ; $3004: A5 59
-        STA.Z $A2                            ; $3006: 85 A2
-        LDA #$00                             ; $3008: A9 00
-        STA.Z local_FILL_I                   ; $300A: 85 A0
+        CLC                                  ; $3002: 18
+        ADC #$C7                             ; $3003: 69 C7
+        STA.Z local_FILL_ADR                 ; $3005: 85 A1
+        LDA.Z $59                            ; $3007: A5 59
+        ADC #$00                             ; $3009: 69 00
+        STA.Z $A2                            ; $300B: 85 A2
+        LDA #$C7                             ; $300D: A9 C7
+        STA.Z local_FILL_I                   ; $300F: 85 A0
 loc_FILL_1:
-        LDA #$21                             ; $300C: A9 21
-        LDY #$00                             ; $300E: A0 00
-        STA (local_FILL_ADR),Y               ; $3010: 91 A1
-        INC.Z local_FILL_ADR                 ; $3012: E6 A1
-        BNE loc_FILL_2                       ; $3014: D0 02
-        INC.Z $A2                            ; $3016: E6 A2
+        LDA #$21                             ; $3011: A9 21
+        LDY #$00                             ; $3013: A0 00
+        STA (local_FILL_ADR),Y               ; $3015: 91 A1
+        LDA.Z local_FILL_ADR                 ; $3017: A5 A1
+        BNE loc_FILL_2                       ; $3019: D0 02
+        DEC.Z $A2                            ; $301B: C6 A2
 loc_FILL_2:
-        INC.Z local_FILL_I                   ; $3018: E6 A0
-        LDA.Z local_FILL_I                   ; $301A: A5 A0
-        CMP #$C8                             ; $301C: C9 C8
-        BCC loc_FILL_1                       ; $301E: 90 EC
+        DEC.Z local_FILL_ADR                 ; $301D: C6 A1
+        LDA.Z local_FILL_I                   ; $301F: A5 A0
+        CMP #$01                             ; $3021: C9 01
+        BCC loc_FILL_3                       ; $3023: 90 05
+        DEC.Z local_FILL_I                   ; $3025: C6 A0
+        JMP.A loc_FILL_1                     ; $3027: 4C 11 30
 loc_FILL_3:
-        JMP.A loc_FILL_3                     ; $3020: 4C 20 30
+        JMP.A loc_FILL_3                     ; $302A: 4C 2A 30
 ; ===== END PROC FILL =====
 
 ; Atari RUNAD segment.
