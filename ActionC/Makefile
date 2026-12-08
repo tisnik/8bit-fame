@@ -17,6 +17,7 @@ execs := \
 	rtc.xex \
 	snowcrash1.xex \
 	snowcrash2.xex \
+	snowcrash3.xex \
 	sprite1.xex \
 	sprite2.xex \
 	sprite3.xex \
@@ -48,6 +49,7 @@ asms := color1.asm \
 	rtc.asm \
 	snowcrash1.asm \
 	snowcrash2.asm \
+	snowcrash3.asm \
 	sprite1.asm \
 	sprite2.asm \
 	sprite3.asm \
