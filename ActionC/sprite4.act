@@ -1,3 +1,13 @@
+; Action! lanugage and ActionC cross compiler
+; -------------------------------------------
+;
+; This example is used in an article:
+;
+; Vylepšení, které přináší překladač ActionC oproti původnímu jazyku Action!
+; https://www.root.cz/clanky/vylepseni-ktere-prinasi-prekladac-actionc-oproti-puvodnimu-jazyku-action/
+
+
+
 PROC WSYNC()
     BYTE CLK=$14
     BYTE OLD
