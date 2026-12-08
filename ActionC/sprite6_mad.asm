@@ -21,19 +21,19 @@ local_SPRITE_GRACTL = $D01D
 local_SET_SPRITE_BITMAP_PMBASE = $D407
 
 ; ===== PROC WSYNC $3000..$3017 entry $3001 =====
-; 1:1 declaration WSYNC storage | PROC WSYNC()
+; 11:1 declaration WSYNC storage | PROC WSYNC()
 ; ===== DATA WSYNC storage $3000 =====
 local_WSYNC_OLD:
         .BYTE $00                            ; $3000: 00
 proc_WSYNC:
-; 1:1 routine WSYNC | PROC WSYNC()
+; 11:1 routine WSYNC | PROC WSYNC()
         JMP.A loc_WSYNC_1                    ; $3001: 4C 04 30
 loc_WSYNC_1:
-; 4:5 statement assignment | OLD=CLK
+; 14:5 statement assignment | OLD=CLK
         LDA.Z local_WSYNC_CLK                ; $3004: A5 14
         STA.A local_WSYNC_OLD                ; $3006: 8D 00 30
 loc_WSYNC_2:
-; 5:5 statement while | WHILE OLD=CLK
+; 15:5 statement while | WHILE OLD=CLK
         LDA.A local_WSYNC_OLD                ; $3009: AD 00 30
         EOR.Z local_WSYNC_CLK                ; $300C: 45 14
         BEQ loc_WSYNC_3                      ; $300E: F0 03
@@ -41,90 +41,90 @@ loc_WSYNC_2:
 loc_WSYNC_3:
         JMP.A loc_WSYNC_2                    ; $3013: 4C 09 30
 loc_WSYNC_4:
-; 8:1 statement return | RETURN
+; 18:1 statement return | RETURN
         RTS                                  ; $3016: 60
 ; ===== END PROC WSYNC =====
-; 10:1 declaration sprite_data | BYTE ARRAY sprite_data(8)=[24, 60, 126, 219, 255, 36, 90, 165]
+; 20:1 declaration sprite_data | BYTE ARRAY sprite_data(8)=[24, 60, 126, 219, 255, 36, 90, 165]
 ; ===== DATA sprite_data $3017 =====
 global_sprite_data:
         .BYTE $18,$3C,$7E,$DB,$FF,$24,$5A,$A5 ; $3017: 18 3C 7E DB FF 24 5A A5
 ; ===== PROC SET_SPRITE_BITMAP $301F..$3038 =====
 proc_SET_SPRITE_BITMAP:
-; 12:1 routine SET_SPRITE_BITMAP | PROC SET_SPRITE_BITMAP()
+; 22:1 routine SET_SPRITE_BITMAP | PROC SET_SPRITE_BITMAP()
         JMP.A loc_SET_SPRITE_BITMAP_1        ; $301F: 4C 22 30
 loc_SET_SPRITE_BITMAP_1:
-; 15:5 statement assignment | PMBASE = 152                ; pametov\u{C3}\u{A1} stranka cislo 152
+; 25:5 statement assignment | PMBASE = 152                ; pametov\u{C3}\u{A1} stranka cislo 152
         LDA #$98                             ; $3022: A9 98
         STA.A local_SET_SPRITE_BITMAP_PMBASE ; $3024: 8D 07 D4
-; 17:5 machine inline asm | ASM
+; 27:5 machine inline asm | ASM
         LDX #$08                             ; $3027: A2 08
 loc_SET_SPRITE_BITMAP_2:
         LDA.A global_sprite_data-1,X         ; $3029: BD 16 30
         STA.A $9A40,X                        ; $302C: 9D 40 9A
         DEX                                  ; $302F: CA
         BNE loc_SET_SPRITE_BITMAP_2          ; $3030: D0 F7
-; 27:5 statement assignment | SDMCTL = 46                 ; povoleni PMG DMA
+; 37:5 statement assignment | SDMCTL = 46                 ; povoleni PMG DMA
         LDA #$2E                             ; $3032: A9 2E
         STA.A local_SET_SPRITE_BITMAP_SDMCTL ; $3034: 8D 2F 02
-; 28:1 statement return | RETURN
+; 38:1 statement return | RETURN
         RTS                                  ; $3037: 60
 ; ===== END PROC SET_SPRITE_BITMAP =====
 ; ===== PROC SPRITE $3038..$3085 entry $3039 =====
-; 30:1 declaration SPRITE storage | PROC SPRITE()
+; 40:1 declaration SPRITE storage | PROC SPRITE()
 ; ===== DATA SPRITE storage $3038 =====
 local_SPRITE_X:
         .BYTE $00                            ; $3038: 00
 proc_SPRITE:
-; 30:1 routine SPRITE | PROC SPRITE()
+; 40:1 routine SPRITE | PROC SPRITE()
         JMP.A loc_SPRITE_1                   ; $3039: 4C 3C 30
 loc_SPRITE_1:
-; 39:5 statement call | SET_SPRITE_BITMAP()
+; 49:5 statement call | SET_SPRITE_BITMAP()
         JSR.A proc_SET_SPRITE_BITMAP         ; $303C: 20 1F 30 ; SET_SPRITE_BITMAP
-; 41:5 statement assignment | HPOSP0=128
+; 51:5 statement assignment | HPOSP0=128
         LDA #$80                             ; $303F: A9 80
         STA.A local_SPRITE_GTIA              ; $3041: 8D 00 D0
-; 42:5 statement assignment | PCOLR0=5 LSH 4+8
+; 52:5 statement assignment | PCOLR0=5 LSH 4+8
         LDA #$58                             ; $3044: A9 58
         STA.A local_SPRITE_PCOLR0            ; $3046: 8D C0 02
-; 43:5 statement assignment | GRAFP0=$FF
+; 53:5 statement assignment | GRAFP0=$FF
         LDA #$FF                             ; $3049: A9 FF
         STA.A local_SPRITE_GRAFP0            ; $304B: 8D 0D D0
-; 44:5 statement assignment | GRACTL=3
+; 54:5 statement assignment | GRACTL=3
         LDA #$03                             ; $304E: A9 03
         STA.A local_SPRITE_GRACTL            ; $3050: 8D 1D D0
-; 46:5 statement assignment | X=128
+; 56:5 statement assignment | X=128
         LDA #$80                             ; $3053: A9 80
         STA.A local_SPRITE_X                 ; $3055: 8D 38 30
 loc_SPRITE_2:
-; 49:8 statement if | IF STICK0=11 THEN
+; 59:8 statement if | IF STICK0=11 THEN
         LDA.A local_SPRITE_STICK0            ; $3058: AD 78 02
         EOR #$0B                             ; $305B: 49 0B
         BEQ loc_SPRITE_3                     ; $305D: F0 03
         JMP.A loc_SPRITE_4                   ; $305F: 4C 6B 30
 loc_SPRITE_3:
-; 50:11 statement assignment | X=X-1
+; 60:11 statement assignment | X=X-1
         SEC                                  ; $3062: 38
         LDA.A local_SPRITE_X                 ; $3063: AD 38 30
         SBC #$01                             ; $3066: E9 01
         STA.A local_SPRITE_X                 ; $3068: 8D 38 30
 loc_SPRITE_4:
-; 52:8 statement if | IF STICK0=7 THEN
+; 62:8 statement if | IF STICK0=7 THEN
         LDA.A local_SPRITE_STICK0            ; $306B: AD 78 02
         EOR #$07                             ; $306E: 49 07
         BEQ loc_SPRITE_5                     ; $3070: F0 03
         JMP.A loc_SPRITE_6                   ; $3072: 4C 78 30
 loc_SPRITE_5:
-; 53:11 statement assignment | X=X+1
+; 63:11 statement assignment | X=X+1
         INC.A local_SPRITE_X                 ; $3075: EE 38 30
 loc_SPRITE_6:
-; 55:8 statement assignment | HPOSP0=X
+; 65:8 statement assignment | HPOSP0=X
         LDA.A local_SPRITE_X                 ; $3078: AD 38 30
         STA.A local_SPRITE_GTIA              ; $307B: 8D 00 D0
-; 56:8 statement call | WSYNC()
+; 66:8 statement call | WSYNC()
         JSR.A proc_WSYNC                     ; $307E: 20 01 30 ; WSYNC
-; 48:5 statement do-until | DO
+; 58:5 statement do-until | DO
         JMP.A loc_SPRITE_2                   ; $3081: 4C 58 30
-; 59:1 statement return | RETURN
+; 69:1 statement return | RETURN
         RTS                                  ; $3084: 60
 ; ===== END PROC SPRITE =====
         .BYTE $60                            ; $3085: 60
