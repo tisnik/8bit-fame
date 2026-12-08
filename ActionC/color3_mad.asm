@@ -11,13 +11,13 @@ ACTIONC_ORIGIN = $3000
 
 ; ===== PROC COLOR $3000..$3009 =====
 proc_COLOR:
-; 1:1 routine COLOR | PROC COLOR()
+; 11:1 routine COLOR | PROC COLOR()
         JMP.A loc_COLOR_1                    ; $3000: 4C 03 30
 loc_COLOR_1:
-; 2:4 machine inline asm | ASM
+; 12:4 machine inline asm | ASM
         LDA #$2A                             ; $3003: A9 2A
         STA.A $02C6                          ; $3005: 8D C6 02
-; 6:1 statement return | RETURN
+; 16:1 statement return | RETURN
         RTS                                  ; $3008: 60
 ; ===== END PROC COLOR =====
         .BYTE $60                            ; $3009: 60
