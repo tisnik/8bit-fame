@@ -10,7 +10,7 @@ ACTIONC_ORIGIN = $3000
 ; Embedded runtime: none ($0000 bytes)
 
 ; ===== PROC MAIN $3000..$31D0 entry $300D =====
-; 1:1 declaration MAIN storage | PROC MAIN()
+; 11:1 declaration MAIN storage | PROC MAIN()
 ; ===== DATA MAIN storage $3000 =====
 local_MAIN_X:
         .BYTE $00                            ; $3000: 00
@@ -23,23 +23,23 @@ local_MAIN_U:
 local_MAIN_V:
         .BYTE $00,$00,$00,$00                ; $3009: 00 00 00 00
 proc_MAIN:
-; 1:1 routine MAIN | PROC MAIN()
+; 11:1 routine MAIN | PROC MAIN()
         JMP.A loc_MAIN_1                     ; $300D: 4C 10 30
 loc_MAIN_1:
-; 8:5 statement assignment | X=1
+; 18:5 statement assignment | X=1
         LDY #$01                             ; $3010: A0 01
         STY.A local_MAIN_X                   ; $3012: 8C 00 30
-; 9:5 statement assignment | Y=60000
+; 19:5 statement assignment | Y=60000
         LDA #$EA                             ; $3015: A9 EA
         STA.A local_MAIN_Y+1                 ; $3017: 8D 02 30
         LDA #$60                             ; $301A: A9 60
         STA.A local_MAIN_Y                   ; $301C: 8D 01 30
-; 10:5 statement assignment | Z=30000
+; 20:5 statement assignment | Z=30000
         LDA #$75                             ; $301F: A9 75
         STA.A local_MAIN_Z+1                 ; $3021: 8D 04 30
         LDA #$30                             ; $3024: A9 30
         STA.A local_MAIN_Z                   ; $3026: 8D 03 30
-; 11:5 statement assignment | U=1000000
+; 21:5 statement assignment | U=1000000
         LDA #<(local_MAIN_U)                 ; $3029: A9 05
         STA.Z $AE                            ; $302B: 85 AE
         LDA #>(local_MAIN_U)                 ; $302D: A9 30
@@ -72,7 +72,7 @@ loc_MAIN_1:
         LDA.Z $C7                            ; $305C: A5 C7
         INY                                  ; $305E: C8
         STA ($AE),Y                          ; $305F: 91 AE
-; 12:5 statement assignment | V=1000000
+; 22:5 statement assignment | V=1000000
         LDA #<(local_MAIN_V)                 ; $3061: A9 09
         STA.Z $AE                            ; $3063: 85 AE
         LDA #>(local_MAIN_V)                 ; $3065: A9 30
@@ -105,19 +105,19 @@ loc_MAIN_1:
         LDA.Z $C7                            ; $3095: A5 C7
         INY                                  ; $3097: C8
         STA ($AE),Y                          ; $3098: 91 AE
-; 14:5 statement assignment | X=X+1
+; 24:5 statement assignment | X=X+1
         INC.A local_MAIN_X                   ; $309A: EE 00 30
-; 15:5 statement assignment | Y=Y+1
+; 25:5 statement assignment | Y=Y+1
         INC.A local_MAIN_Y                   ; $309D: EE 01 30
         BNE loc_MAIN_2                       ; $30A0: D0 03
         INC.A local_MAIN_Y+1                 ; $30A2: EE 02 30
 loc_MAIN_2:
-; 16:5 statement assignment | Z=Z+1
+; 26:5 statement assignment | Z=Z+1
         INC.A local_MAIN_Z                   ; $30A5: EE 03 30
         BNE loc_MAIN_3                       ; $30A8: D0 03
         INC.A local_MAIN_Z+1                 ; $30AA: EE 04 30
 loc_MAIN_3:
-; 17:5 statement assignment | U=U+1
+; 27:5 statement assignment | U=U+1
         LDA #<(local_MAIN_U)                 ; $30AD: A9 05
         STA.Z $AE                            ; $30AF: 85 AE
         LDA #>(local_MAIN_U)                 ; $30B1: A9 30
@@ -201,7 +201,7 @@ loc_MAIN_3:
         LDA.Z $C7                            ; $3139: A5 C7
         INY                                  ; $313B: C8
         STA ($AE),Y                          ; $313C: 91 AE
-; 18:5 statement assignment | V=V+1
+; 28:5 statement assignment | V=V+1
         LDA #<(local_MAIN_V)                 ; $313E: A9 09
         STA.Z $AE                            ; $3140: 85 AE
         LDA #>(local_MAIN_V)                 ; $3142: A9 30
@@ -285,7 +285,7 @@ loc_MAIN_3:
         LDA.Z $C7                            ; $31CA: A5 C7
         INY                                  ; $31CC: C8
         STA ($AE),Y                          ; $31CD: 91 AE
-; 19:1 statement return | RETURN
+; 29:1 statement return | RETURN
         RTS                                  ; $31CF: 60
 ; ===== END PROC MAIN =====
         .BYTE $60                            ; $31D0: 60
