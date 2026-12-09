@@ -13,19 +13,19 @@ ACTIONC_ORIGIN = $3000
 local_FILL_GFXMEM = $0058
 
 ; ===== PROC FILL $3000..$3047 entry $3003 =====
-; 1:1 declaration FILL storage | PROC FILL()
+; 11:1 declaration FILL storage | PROC FILL()
 ; ===== DATA FILL storage $3000 =====
 local_FILL_I:
         .BYTE $00                            ; $3000: 00
 local_FILL_ADR:
         .BYTE $00,$00                        ; $3001: 00 00
 proc_FILL:
-; 6:5 statement assignment | ADR=GFXMEM
+; 16:5 statement assignment | ADR=GFXMEM
         LDA.Z $59                            ; $3003: A5 59
         STA.A local_FILL_ADR+1               ; $3005: 8D 02 30
         LDA.Z local_FILL_GFXMEM              ; $3008: A5 58
         STA.A local_FILL_ADR                 ; $300A: 8D 01 30
-; 8:5 statement for | FOR I=0 TO 40*5-1
+; 18:5 statement for | FOR I=0 TO 40*5-1
         LDY #$00                             ; $300D: A0 00
         STY.A local_FILL_I                   ; $300F: 8C 00 30
 loc_FILL_1:
@@ -40,7 +40,7 @@ loc_FILL_1:
         BCC loc_FILL_2                       ; $3021: 90 02
         BNE loc_FILL_4                       ; $3023: D0 1E
 loc_FILL_2:
-; 10:9 statement assignment | ADR^=33
+; 20:9 statement assignment | ADR^=33
         LDA.A local_FILL_ADR                 ; $3025: AD 01 30
         STA.Z $AE                            ; $3028: 85 AE
         LDA.A local_FILL_ADR+1               ; $302A: AD 02 30
@@ -48,18 +48,18 @@ loc_FILL_2:
         LDA #$21                             ; $302F: A9 21
         LDY #$00                             ; $3031: A0 00
         STA ($AE),Y                          ; $3033: 91 AE
-; 11:9 statement compound assignment | ADR==+1
+; 21:9 statement compound assignment | ADR==+1
         INC.A local_FILL_ADR                 ; $3035: EE 01 30
         BNE loc_FILL_3                       ; $3038: D0 03
         INC.A local_FILL_ADR+1               ; $303A: EE 02 30
 loc_FILL_3:
-; 8:5 statement for | FOR I=0 TO 40*5-1
+; 18:5 statement for | FOR I=0 TO 40*5-1
         INC.A local_FILL_I                   ; $303D: EE 00 30
         JMP.A loc_FILL_1                     ; $3040: 4C 12 30
 loc_FILL_4:
-; 14:5 statement do-until | DO
+; 24:5 statement do-until | DO
         JMP.A loc_FILL_4                     ; $3043: 4C 43 30
-; 16:1 statement return | RETURN
+; 26:1 statement return | RETURN
         RTS                                  ; $3046: 60
 ; ===== END PROC FILL =====
 
