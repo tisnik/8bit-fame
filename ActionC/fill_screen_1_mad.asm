@@ -19,7 +19,7 @@ ACTIONC_ORIGIN = $3000
 local_FILL_GFXMEM = $0058
 
 ; ===== PROC FILL $3000..$3088 entry $3006 =====
-; 1:1 declaration FILL storage | PROC FILL()
+; 11:1 declaration FILL storage | PROC FILL()
 ; ===== DATA FILL storage $3000 =====
 local_FILL_START:
         .BYTE $00,$00                        ; $3000: 00 00
@@ -28,15 +28,15 @@ local_FILL_FINAL:
 local_FILL_ADR:
         .BYTE $00,$00                        ; $3004: 00 00
 proc_FILL:
-; 1:1 routine FILL | PROC FILL()
+; 11:1 routine FILL | PROC FILL()
         JMP.A loc_FILL_1                     ; $3006: 4C 09 30
 loc_FILL_1:
-; 6:5 statement assignment | START=GFXMEM
+; 16:5 statement assignment | START=GFXMEM
         LDA.Z $59                            ; $3009: A5 59
         STA.A local_FILL_START+1             ; $300B: 8D 01 30
         LDA.Z local_FILL_GFXMEM              ; $300E: A5 58
         STA.A local_FILL_START               ; $3010: 8D 00 30
-; 7:5 statement assignment | FINAL=START+40*5-1
+; 17:5 statement assignment | FINAL=START+40*5-1
         LDA #$00                             ; $3013: A9 00
         STA.Z $85                            ; $3015: 85 85
         LDA #$05                             ; $3017: A9 05
@@ -61,7 +61,7 @@ loc_FILL_1:
         LDA.Z $AD                            ; $303E: A5 AD
         SBC #$00                             ; $3040: E9 00
         STA.A local_FILL_FINAL+1             ; $3042: 8D 03 30
-; 9:5 statement for | FOR ADR=START TO FINAL
+; 19:5 statement for | FOR ADR=START TO FINAL
         LDA.A local_FILL_START+1             ; $3045: AD 01 30
         STA.A local_FILL_ADR+1               ; $3048: 8D 05 30
         LDA.A local_FILL_START               ; $304B: AD 00 30
@@ -74,12 +74,12 @@ loc_FILL_2:
         BCS loc_FILL_3                       ; $305D: B0 03
         JMP.A loc_FILL_5                     ; $305F: 4C 84 30
 loc_FILL_3:
-; 11:9 statement call | POKE(ADR, 33)
+; 21:9 statement call | POKE(ADR, 33)
         LDY #$21                             ; $3062: A0 21
         LDX.A local_FILL_ADR+1               ; $3064: AE 05 30
         LDA.A local_FILL_ADR                 ; $3067: AD 04 30
         JSR.A proc_resident_Poke             ; $306A: 20 88 30 ; ACTION.RUNTIME.RESIDENT::Poke
-; 9:5 statement for | FOR ADR=START TO FINAL
+; 19:5 statement for | FOR ADR=START TO FINAL
         LDA #$FE                             ; $306D: A9 FE
         CMP.A local_FILL_ADR                 ; $306F: CD 04 30
         LDA #$FF                             ; $3072: A9 FF
@@ -91,9 +91,9 @@ loc_FILL_3:
 loc_FILL_4:
         JMP.A loc_FILL_2                     ; $3081: 4C 51 30
 loc_FILL_5:
-; 14:5 statement do-until | DO
+; 24:5 statement do-until | DO
         JMP.A loc_FILL_5                     ; $3084: 4C 84 30
-; 16:1 statement return | RETURN
+; 26:1 statement return | RETURN
         RTS                                  ; $3087: 60
 ; ===== END PROC FILL =====
 ; ===== PROC ACTION.RUNTIME.RESIDENT::Poke $3088..$3092 =====
