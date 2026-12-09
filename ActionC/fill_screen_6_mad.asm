@@ -15,7 +15,7 @@ local_FILL_ADR = $00A1
 
 ; ===== PROC FILL $3000..$302D =====
 proc_FILL:
-; 1:1 routine FILL | PROC FILL()
+; 11:1 routine FILL | PROC FILL()
         LDA.Z $58                            ; $3000: A5 58
         CLC                                  ; $3002: 18
         ADC #$C7                             ; $3003: 69 C7
