@@ -11,10 +11,10 @@ ACTIONC_ORIGIN = $3000
 
 ; ===== PROC FILL $3000..$3010 =====
 proc_FILL:
-; 1:1 routine FILL | PROC FILL()
+; 11:1 routine FILL | PROC FILL()
         JMP.A loc_FILL_1                     ; $3000: 4C 03 30
 loc_FILL_1:
-; 2:5 machine inline asm | ASM
+; 12:5 machine inline asm | ASM
         LDA #$21                             ; $3003: A9 21
         LDY #$C8                             ; $3005: A0 C8
 loc_FILL_2:
@@ -22,9 +22,9 @@ loc_FILL_2:
         STA ($58),Y                          ; $3008: 91 58
         BNE loc_FILL_2                       ; $300A: D0 FB
 loc_FILL_3:
-; 11:5 statement do-until | DO
+; 21:5 statement do-until | DO
         JMP.A loc_FILL_3                     ; $300C: 4C 0C 30
-; 13:1 statement return | RETURN
+; 23:1 statement return | RETURN
         RTS                                  ; $300F: 60
 ; ===== END PROC FILL =====
         .BYTE $60                            ; $3010: 60
