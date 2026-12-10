@@ -1,0 +1,513 @@
+/*
+ * Tracer6502 -- MOS 6502 Tracer
+ *
+ * Copyright © 2026 Pavel Tišnovský
+ *
+ * This file is licensed under the terms of the 2-clause BSD license. Please
+ * see the LICENSE file in the root project directory for the full text.
+ */
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "fake6502.h"
+#include "tracer6502.h"
+
+/* Memory accessible by MOS6502, filled by zeros automatically */
+uint8_t memory[65536];
+
+/* Reads one byte from emulated memory */
+/* Required by fake6502 */
+uint8_t read6502(uint16_t address) {
+    return memory[address];
+}
+
+/* Write one byte into emulated memory */
+/* Required by fake6502 */
+void write6502(uint16_t address, uint8_t value) {
+    memory[address] = value;
+}
+
+/* Reads an entire binary file into a newly allocated buffer */
+int read_file(const char *path, unsigned char **data, long *size) {
+    FILE *f = fopen(path, "rb");
+    if (!f) {
+        return 1;
+    }
+
+    if (fseek(f, 0, SEEK_END) != 0) {
+        fclose(f);
+        return -1;
+    }
+    long length = ftell(f);
+    if (length < 0 || fseek(f, 0, SEEK_SET) != 0) {
+        fclose(f);
+        return 1;
+    }
+
+    unsigned char *buffer = malloc(length ? (size_t)length : 1);
+    if (!buffer) {
+        fclose(f);
+        return -1;
+    }
+
+    size_t n = fread(buffer, 1, (size_t)length, f);
+    if (n != (size_t)length || ferror(f)) {
+        free(buffer);
+        fclose(f);
+        return 1;
+    }
+
+    fclose(f);
+    *data = buffer;
+    *size = length;
+    return 0;
+}
+
+/* Loads an Atari XEX file's segments into emulated memory. */
+/* Expects the XEX file to begin with the two-byte `$FF $FF` header. Each */
+/* segment contains a little-endian start address, end address, and the bytes */
+/* to copy into that address range. */
+int read_xex_file_into_memory(const char *filename) {
+    unsigned char *bytes = NULL;
+    long           size = 0;
+
+    int status = read_file(filename, &bytes, &size);
+    if (status != 0) {
+        puts("Error reading XEX file");
+        return 1;
+    }
+    printf("Read XEX file of size %ld bytes\n", size);
+
+    if (size < 2) {
+        puts("Missing XEX header");
+        free(bytes);
+        return 1;
+    }
+
+    if (bytes[0] != 0xff || bytes[1] != 0xff) {
+        puts("Broken XEX header, should be $ff $ff");
+        free(bytes);
+        return 1;
+    }
+
+    if (size < 6) {
+        puts("Missing the first segment");
+        free(bytes);
+        return 1;
+    }
+
+    uint16_t index = 2;
+
+    while (index < size) {
+        printf("\nCurrent index in XEX file: %d\n", index);
+
+        if (size - index < 4) {
+            puts("Incomplete segment header");
+            free(bytes);
+            return 1;
+        }
+
+        uint16_t segment_start_address, segment_end_address;
+        segment_start_address = (uint16_t)bytes[index] + (bytes[index + 1] << 8);
+        segment_end_address = (uint16_t)bytes[index + 2] + (bytes[index + 3] << 8);
+        index += 4;
+
+        printf("Segment start address: $%04x\n", segment_start_address);
+        printf("Segment end address:   $%04x\n", segment_end_address);
+
+        if (segment_end_address < segment_start_address) {
+            puts("Invalid segment address range");
+            free(bytes);
+            return 1;
+        }
+
+        uint16_t length = segment_end_address - segment_start_address + 1;
+
+        memcpy(memory + segment_start_address, bytes + index, length);
+        printf("Copied segment (%d bytes) into memory block $%04x..$%04x\n", length, segment_start_address, segment_end_address);
+
+        index += length;
+    }
+
+    printf("\nAtari memory has been initialized\n");
+
+    free(bytes);
+    return 0;
+}
+
+/* All addressing modes used on MOS 6502 */
+typedef enum {
+    IMP,
+    ACC,
+    IMM,
+    ZP,
+    ZPX,
+    ZPY,
+    ABS,
+    ABSX,
+    ABSY,
+    IND,
+    INDX,
+    INDY,
+    REL,
+    INVALID
+} AddressMode;
+
+/* Mnemonic (instruction name) and addressing mode for one opcode */
+typedef struct {
+    const char *name;
+    AddressMode mode;
+} Op;
+
+/**
+ * Opcode metadata table indexed by the 8-bit opcode.
+ *
+ * Entries not explicitly initialized have a NULL name and `IMP` as their
+ * zero-initialized mode; the disassembler treats NULL names as unsupported.
+ */
+static const Op ops[256] = {
+    /* 00 */
+    [0x00] = {"BRK", IMP},
+    [0x01] = {"ORA", INDX},
+    [0x05] = {"ORA", ZP},
+    [0x06] = {"ASL", ZP},
+    [0x08] = {"PHP", IMP},
+    [0x09] = {"ORA", IMM},
+    [0x0A] = {"ASL", ACC},
+    [0x0D] = {"ORA", ABS},
+    [0x0E] = {"ASL", ABS},
+
+    /* 10 */
+    [0x10] = {"BPL", REL},
+    [0x11] = {"ORA", INDY},
+    [0x15] = {"ORA", ZPX},
+    [0x16] = {"ASL", ZPX},
+    [0x18] = {"CLC", IMP},
+    [0x19] = {"ORA", ABSY},
+    [0x1D] = {"ORA", ABSX},
+    [0x1E] = {"ASL", ABSX},
+
+    /* 20 */
+    [0x20] = {"JSR", ABS},
+    [0x21] = {"AND", INDX},
+    [0x24] = {"BIT", ZP},
+    [0x25] = {"AND", ZP},
+    [0x26] = {"ROL", ZP},
+    [0x28] = {"PLP", IMP},
+    [0x29] = {"AND", IMM},
+    [0x2A] = {"ROL", ACC},
+    [0x2C] = {"BIT", ABS},
+    [0x2D] = {"AND", ABS},
+    [0x2E] = {"ROL", ABS},
+
+    /* 30 */
+    [0x30] = {"BMI", REL},
+    [0x31] = {"AND", INDY},
+    [0x35] = {"AND", ZPX},
+    [0x36] = {"ROL", ZPX},
+    [0x38] = {"SEC", IMP},
+    [0x39] = {"AND", ABSY},
+    [0x3D] = {"AND", ABSX},
+    [0x3E] = {"ROL", ABSX},
+
+    /* 40 */
+    [0x40] = {"RTI", IMP},
+    [0x41] = {"EOR", INDX},
+    [0x45] = {"EOR", ZP},
+    [0x46] = {"LSR", ZP},
+    [0x48] = {"PHA", IMP},
+    [0x49] = {"EOR", IMM},
+    [0x4A] = {"LSR", ACC},
+    [0x4C] = {"JMP", ABS},
+    [0x4D] = {"EOR", ABS},
+    [0x4E] = {"LSR", ABS},
+
+    /* 50 */
+    [0x50] = {"BVC", REL},
+    [0x51] = {"EOR", INDY},
+    [0x55] = {"EOR", ZPX},
+    [0x56] = {"LSR", ZPX},
+    [0x58] = {"CLI", IMP},
+    [0x59] = {"EOR", ABSY},
+    [0x5D] = {"EOR", ABSX},
+    [0x5E] = {"LSR", ABSX},
+
+    /* 60 */
+    [0x60] = {"RTS", IMP},
+    [0x61] = {"ADC", INDX},
+    [0x65] = {"ADC", ZP},
+    [0x66] = {"ROR", ZP},
+    [0x68] = {"PLA", IMP},
+    [0x69] = {"ADC", IMM},
+    [0x6A] = {"ROR", ACC},
+    [0x6C] = {"JMP", IND},
+    [0x6D] = {"ADC", ABS},
+    [0x6E] = {"ROR", ABS},
+
+    /* 70 */
+    [0x70] = {"BVS", REL},
+    [0x71] = {"ADC", INDY},
+    [0x75] = {"ADC", ZPX},
+    [0x76] = {"ROR", ZPX},
+    [0x78] = {"SEI", IMP},
+    [0x79] = {"ADC", ABSY},
+    [0x7D] = {"ADC", ABSX},
+    [0x7E] = {"ROR", ABSX},
+
+    /* 80 */
+    [0x81] = {"STA", INDX},
+    [0x84] = {"STY", ZP},
+    [0x85] = {"STA", ZP},
+    [0x86] = {"STX", ZP},
+    [0x88] = {"DEY", IMP},
+    [0x8A] = {"TXA", IMP},
+    [0x8C] = {"STY", ABS},
+    [0x8D] = {"STA", ABS},
+    [0x8E] = {"STX", ABS},
+
+    /* 90 */
+    [0x90] = {"BCC", REL},
+    [0x91] = {"STA", INDY},
+    [0x94] = {"STY", ZPX},
+    [0x95] = {"STA", ZPX},
+    [0x96] = {"STX", ZPY},
+    [0x98] = {"TYA", IMP},
+    [0x99] = {"STA", ABSY},
+    [0x9A] = {"TXS", IMP},
+    [0x9D] = {"STA", ABSX},
+
+    /* A0 */
+    [0xA0] = {"LDY", IMM},
+    [0xA1] = {"LDA", INDX},
+    [0xA2] = {"LDX", IMM},
+    [0xA4] = {"LDY", ZP},
+    [0xA5] = {"LDA", ZP},
+    [0xA6] = {"LDX", ZP},
+    [0xA8] = {"TAY", IMP},
+    [0xA9] = {"LDA", IMM},
+    [0xAA] = {"TAX", IMP},
+    [0xAC] = {"LDY", ABS},
+    [0xAD] = {"LDA", ABS},
+    [0xAE] = {"LDX", ABS},
+
+    /* B0 */
+    [0xB0] = {"BCS", REL},
+    [0xB1] = {"LDA", INDY},
+    [0xB4] = {"LDY", ZPX},
+    [0xB5] = {"LDA", ZPX},
+    [0xB6] = {"LDX", ZPY},
+    [0xB8] = {"CLV", IMP},
+    [0xB9] = {"LDA", ABSY},
+    [0xBA] = {"TSX", IMP},
+    [0xBC] = {"LDY", ABSX},
+    [0xBD] = {"LDA", ABSX},
+    [0xBE] = {"LDX", ABSY},
+
+    /* C0 */
+    [0xC0] = {"CPY", IMM},
+    [0xC1] = {"CMP", INDX},
+    [0xC4] = {"CPY", ZP},
+    [0xC5] = {"CMP", ZP},
+    [0xC6] = {"DEC", ZP},
+    [0xC8] = {"INY", IMP},
+    [0xC9] = {"CMP", IMM},
+    [0xCA] = {"DEX", IMP},
+    [0xCC] = {"CPY", ABS},
+    [0xCD] = {"CMP", ABS},
+    [0xCE] = {"DEC", ABS},
+
+    /* D0 */
+    [0xD0] = {"BNE", REL},
+    [0xD1] = {"CMP", INDY},
+    [0xD5] = {"CMP", ZPX},
+    [0xD6] = {"DEC", ZPX},
+    [0xD8] = {"CLD", IMP},
+    [0xD9] = {"CMP", ABSY},
+    [0xDD] = {"CMP", ABSX},
+    [0xDE] = {"DEC", ABSX},
+
+    /* E0 */
+    [0xE0] = {"CPX", IMM},
+    [0xE1] = {"SBC", INDX},
+    [0xE4] = {"CPX", ZP},
+    [0xE5] = {"SBC", ZP},
+    [0xE6] = {"INC", ZP},
+    [0xE8] = {"INX", IMP},
+    [0xE9] = {"SBC", IMM},
+    [0xEA] = {"NOP", IMP},
+    [0xEC] = {"CPX", ABS},
+    [0xED] = {"SBC", ABS},
+    [0xEE] = {"INC", ABS},
+
+    /* F0 */
+    [0xF0] = {"BEQ", REL},
+    [0xF1] = {"SBC", INDY},
+    [0xF5] = {"SBC", ZPX},
+    [0xF6] = {"INC", ZPX},
+    [0xF8] = {"SED", IMP},
+    [0xF9] = {"SBC", ABSY},
+    [0xFD] = {"SBC", ABSX},
+    [0xFE] = {"INC", ABSX}};
+
+/* Returns the encoded length of an instruction */
+static int instruction_length(AddressMode m) {
+    switch (m) {
+    case IMP:
+    case ACC:
+        return 1;
+    case ABS:
+    case ABSX:
+    case ABSY:
+    case IND:
+        return 3;
+    case IMM:
+    case ZP:
+    case ZPX:
+    case ZPY:
+    case INDX:
+    case INDY:
+    case REL:
+        return 2;
+    default:
+        return 0;
+    }
+}
+
+/**
+ * Prints a human-readable disassembly of the instruction at PC.
+ *
+ * The instruction bytes are read from the global emulated memory array.
+ * Relative branch operands are displayed as their calculated destination.
+ */
+void disassemble(uint16_t PC) {
+    unsigned char opcode = read6502(PC);
+
+    const Op op = ops[opcode];
+    int      len = instruction_length(op.mode);
+
+    if (!op.name || len == 0) {
+        printf("%04X  .byte $%02X  ; unknown/unsupported opcode\n",
+               PC, opcode);
+        return;
+    }
+    /* one byte after opcode: constant or relative offset */
+    uint8_t lo = read6502(PC + 1);
+
+    /* two bytes after opcode: address */
+    uint16_t addr = lo | ((uint16_t)read6502(PC + 2) << 8);
+
+    printf("%04X  %-3s", PC, op.name);
+
+    switch (op.mode) {
+    case IMP:
+        break;
+    case ACC:
+        printf(" A");
+        break;
+    case IMM:
+        printf(" #$%02X", lo);
+        break;
+    case ZP:
+        printf(" $%02X", lo);
+        break;
+    case ZPX:
+        printf(" $%02X,X", lo);
+        break;
+    case ZPY:
+        printf(" $%02X,Y", lo);
+        break;
+    case ABS:
+        printf(" $%04X", addr);
+        break;
+    case ABSX:
+        printf(" $%04X,X", addr);
+        break;
+    case ABSY:
+        printf(" $%04X,Y", addr);
+        break;
+    case IND:
+        printf(" ($%04X)", addr);
+        break;
+    case INDX:
+        printf(" ($%02X,X)", lo);
+        break;
+    case INDY:
+        printf(" ($%02X),Y", lo);
+        break;
+    case REL: {
+        int8_t   offset = (int8_t)lo;
+        uint16_t target = (uint16_t)(PC + 2 + offset);
+        printf(" $%04X", target);
+        break;
+    }
+    default:
+        break;
+    }
+    putchar('\n');
+}
+
+/**
+ * Runs the emulator while printing a register and instruction trace.
+ *
+ * Reads the program start address from the Atari INITAD vector at `$02E2`,
+ * resets the CPU, sets the program counter to that address, then repeatedly
+ * steps the processor and prints its state. Tracing stops when the stack
+ * pointer reaches the current termination threshold.
+ */
+void trace(void) {
+    const uint16_t INIT_AD = 0x02e2;
+    uint16_t       start_address = read6502(INIT_AD) + (read6502(INIT_AD + 1) << 8);
+    printf("Start address: $%04x\n", start_address);
+
+    reset6502();
+    PC = start_address;
+    printf("PC=%04X ", PC);
+    printf("SP=01%02X ", SP);
+    printf("A=%02X X=%02X Y=%02X ", A, X, Y);
+    printf("P=%02X initial state\n", getP());
+
+    long int total_cycles = 0;
+    while (1) {
+        uint16_t oldPC = PC;
+        int      cycles = step6502();
+        total_cycles += cycles;
+        printf("PC=%04X ", PC);
+        printf("SP=01%02X ", SP);
+        printf("A=%02X X=%02X Y=%02X ", A, X, Y);
+        printf("P=%02X ", getP());
+        printf("cycles=%d ", cycles);
+        disassemble(oldPC);
+        if (SP >= 254) {
+            break;
+        }
+    }
+    printf("Total cycles: %ld\n", total_cycles);
+}
+
+/**
+ * Loads the configured XEX file and traces its execution.
+ *
+ * @param argc Number of command-line arguments (currently unused).
+ * @param argv Command-line arguments (currently unused).
+ * @return `0` on success; a nonzero status if loading or initialization fails.
+ */
+int main(int argc, char **argv) {
+    if (argc != 2) {
+        fprintf(stderr, "Usage: %s <parameter>\n", argv[0]);
+        return 1;
+    }
+
+    const char *filename = argv[1];
+
+    int status = read_xex_file_into_memory(filename);
+
+    if (status != 0) {
+        puts("Read/init error");
+        return status;
+    }
+
+    trace();
+    return 0;
+}
