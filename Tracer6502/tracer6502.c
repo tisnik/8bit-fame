@@ -6,11 +6,13 @@
  * This file is licensed under the terms of the 2-clause BSD license. Please
  * see the LICENSE file in the root project directory for the full text.
  */
+
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
 #include "fake6502.h"
 #include "tracer6502.h"
 
@@ -479,6 +481,9 @@ void trace(void) {
         printf("P=%02X ", getP());
         printf("cycles=%d ", cycles);
         disassemble(oldPC);
+
+        // stack underflow detection
+        // (happen on the last RTS instruction)
         if (SP >= 254) {
             break;
         }
