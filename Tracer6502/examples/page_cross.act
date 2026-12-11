@@ -1,0 +1,26 @@
+PROC PAGE_CROSS()
+   ASM
+      LDX #0
+      ADC $10FF, X
+
+      LDX #1
+      ADC $10FF, X
+
+      LDY #0
+      ADC $10FF, Y
+
+      LDY #1
+      ADC $10FF, Y
+
+      LDA #$ff
+      STA $40
+
+      LDY #0
+      LDA ($40), Y
+
+      LDY #1
+      LDA ($40), Y
+   ENDASM
+RETURN
+
+
