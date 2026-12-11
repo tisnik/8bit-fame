@@ -1,0 +1,24 @@
+BYTE ARRAY filler(243)
+
+PROC BRANCHES()
+   ASM
+      CLC
+      BCS L1
+      NOP
+   L1:
+      BVC L2
+      NOP
+   L2:
+      BVC L3
+      NOP
+   L3:
+      BVC L4
+      NOP
+   L4:
+      BVC L5
+      NOP
+   L5:
+   ENDASM
+RETURN
+
+
