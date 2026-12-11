@@ -1,0 +1,12 @@
+PROC FILL()
+    ASM
+        lda #33                 ; kod znaku, ktery se bude tisknout
+        ldy #40*5               ; počet zápisů
+clear:
+        dey                     ; zmenšit hodnotu počitadla a offsetu
+        sta (88), y             ; tisk znaku "A" na zvolené místo na obrazovce
+                                ; (adresa Video RAM je na adresách 88 a 89)
+        bne clear               ; skok, pokud Y>0
+    ENDASM
+RETURN
+
