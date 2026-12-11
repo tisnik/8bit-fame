@@ -1,0 +1,20 @@
+Read XEX file of size 22 bytes
+
+Current index in XEX file: 2
+Segment start address: $3000
+Segment end address:   $3009
+Copied segment (10 bytes) into memory block $3000..$3009
+
+Current index in XEX file: 16
+Segment start address: $02e2
+Segment end address:   $02e3
+Copied segment (2 bytes) into memory block $02e2..$02e3
+
+Atari memory has been initialized
+Start address: $3000
+PC=3000 SP=01FD A=00 X=00 Y=00 P=20 initial state
+PC=3003 SP=01FD A=00 X=00 Y=00 P=20 cycles=3 3000  JMP $3003
+PC=3005 SP=01FD A=2A X=00 Y=00 P=20 cycles=2 3003  LDA #$2A
+PC=3008 SP=01FD A=2A X=00 Y=00 P=20 cycles=4 3005  STA $02C6
+PC=0001 SP=01FF A=2A X=00 Y=00 P=20 cycles=6 3008  RTS
+Total cycles: 15
