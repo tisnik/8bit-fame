@@ -1,0 +1,14 @@
+PROC FILL()
+    CARD GFXMEM=88
+    BYTE I
+    BYTE POINTER ADR
+
+    ADR=GFXMEM+40*5-1
+
+    FOR I=40*5-1 TO 0 STEP -1
+    DO
+        ADR^=33
+        ADR==-1
+    OD
+RETURN
+
