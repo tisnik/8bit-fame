@@ -1,0 +1,32 @@
+Read XEX file of size 49 bytes
+
+Current index in XEX file: 2
+Segment start address: $3000
+Segment end address:   $3024
+Copied segment (37 bytes) into memory block $3000..$3024
+
+Current index in XEX file: 43
+Segment start address: $02e2
+Segment end address:   $02e3
+Copied segment (2 bytes) into memory block $02e2..$02e3
+
+Atari memory has been initialized
+Start address: $3000
+PC=3000 SP=01FD A=00 X=00 Y=00 P=20 initial state
+PC=3003 SP=01FD A=00 X=00 Y=00 P=20 cycles=3 3000  JMP $3003
+PC=3005 SP=01FD A=00 X=00 Y=00 P=22 cycles=2 3003  LDX #$00
+PC=3008 SP=01FD A=00 X=00 Y=00 P=22 cycles=4 3005  ADC $10FF,X
+PC=300A SP=01FD A=00 X=01 Y=00 P=20 cycles=2 3008  LDX #$01
+PC=300D SP=01FD A=00 X=01 Y=00 P=22 cycles=5 300A  ADC $10FF,X
+PC=300F SP=01FD A=00 X=01 Y=00 P=22 cycles=2 300D  LDY #$00
+PC=3012 SP=01FD A=00 X=01 Y=00 P=22 cycles=4 300F  ADC $10FF,Y
+PC=3014 SP=01FD A=00 X=01 Y=01 P=20 cycles=2 3012  LDY #$01
+PC=3017 SP=01FD A=00 X=01 Y=01 P=22 cycles=5 3014  ADC $10FF,Y
+PC=3019 SP=01FD A=FF X=01 Y=01 P=A0 cycles=2 3017  LDA #$FF
+PC=301B SP=01FD A=FF X=01 Y=01 P=A0 cycles=3 3019  STA $40
+PC=301D SP=01FD A=FF X=01 Y=00 P=22 cycles=2 301B  LDY #$00
+PC=301F SP=01FD A=00 X=01 Y=00 P=22 cycles=5 301D  LDA ($40),Y
+PC=3021 SP=01FD A=00 X=01 Y=01 P=20 cycles=2 301F  LDY #$01
+PC=3023 SP=01FD A=00 X=01 Y=01 P=22 cycles=6 3021  LDA ($40),Y
+PC=0001 SP=01FF A=00 X=01 Y=01 P=22 cycles=6 3023  RTS
+Total cycles: 55
