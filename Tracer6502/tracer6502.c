@@ -512,8 +512,7 @@ void trace(void) {
  * An empty valid range produces no output.
  */
 static void hexdump(const unsigned char *data, size_t length,
-             size_t from, size_t to)
-{
+                    size_t from, size_t to) {
     if (data == NULL || from > to || to > length) {
         fprintf(stderr, "Invalid range\n");
         return;
@@ -522,16 +521,18 @@ static void hexdump(const unsigned char *data, size_t length,
 
     for (size_t i = from; i < to; i += 16) {
         size_t row_end = i + 16;
-        if (row_end > to)
+        if (row_end > to) {
             row_end = to;
+        }
 
         printf("%04zx  ", i);
 
         for (size_t j = i; j < i + 16; ++j) {
-            if (j < row_end)
+            if (j < row_end) {
                 printf("%02x ", data[j]);
-            else
+            } else {
                 printf("   ");
+            }
         }
         putchar('\n');
     }
@@ -541,19 +542,18 @@ static void hexdump(const unsigned char *data, size_t length,
 /* command line options */
 typedef struct {
     const char *input_file;
-    int have_before;
-    int have_after;
-    uint16_t before_from, before_to;
-    uint16_t after_from, after_to;
+    int         have_before;
+    int         have_after;
+    uint16_t    before_from, before_to;
+    uint16_t    after_from, after_to;
 } Options;
 
 /* Parse a hexadecimal "from:to" address range.
  * Returns 1 on success and stores the values in *from and *to;
  * returns 0 if the text is malformed or the range is out of bounds.
  */
-static int parse_hex_address_range(const char *input_text, uint16_t *from, uint16_t *to)
-{
-    char *end;
+static int parse_hex_address_range(const char *input_text, uint16_t *from, uint16_t *to) {
+    char         *end;
     unsigned long first, last;
 
     /* parse the first address, stopping at the colon. */
@@ -586,23 +586,21 @@ static int parse_hex_address_range(const char *input_text, uint16_t *from, uint1
 }
 
 /* Print the command-line syntax and the expected address format. */
-static void display_usage(const char *program)
-{
+static void display_usage(const char *program) {
     fprintf(stderr,
-        "Usage: %s name_of_xex_file "
-        "[--mem-dump-before from:to] "
-        "[--mem-dump-after from:to]\n"
-        "Addresses are hexadecimal 16-bit values; for example, 1000:1FFF.\n",
-        program);
+            "Usage: %s name_of_xex_file "
+            "[--mem-dump-before from:to] "
+            "[--mem-dump-after from:to]\n"
+            "Addresses are hexadecimal 16-bit values; for example, 1000:1FFF.\n",
+            program);
 }
 
 /* Parse command-line arguments and fill the supplied Options structure.
- * Returns 0 on success or EXIT_FAILURE if an argument is invalid.
+ * Returns EXIT_SUCCESS on success or EXIT_FAILURE if an argument is invalid.
  */
-static int parse_cli_options(int argc, char *argv[], Options *opts)
-{
+static int parse_cli_options(int argc, char *argv[], Options *opts) {
     /* start after the program name; advance by one or two arguments per option. */
-    for (int i = 1; i < argc; ) {
+    for (int i = 1; i < argc;) {
         /* both memory-dump options take an address range as their value. */
         if (strcmp(argv[i], "--mem-dump-before") == 0 ||
             strcmp(argv[i], "--mem-dump-after") == 0) {
@@ -665,7 +663,7 @@ static int parse_cli_options(int argc, char *argv[], Options *opts)
         display_usage(argv[0]);
         return EXIT_FAILURE;
     }
-    return 0;
+    return EXIT_SUCCESS;
 }
 
 /**
@@ -678,10 +676,10 @@ static int parse_cli_options(int argc, char *argv[], Options *opts)
 int main(int argc, char **argv) {
     /* initialize all option fields to zero, then parse the command line. */
     Options opts = {0};
-    int result = parse_cli_options(argc, argv, &opts);
+    int     result = parse_cli_options(argc, argv, &opts);
 
     /* stop if parsing failed. */
-    if (result != 0) {
+    if (result != EXIT_SUCCESS) {
         return result;
     }
 
