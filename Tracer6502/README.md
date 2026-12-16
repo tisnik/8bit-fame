@@ -8,6 +8,18 @@ MOS 6502 Tracer written in C.
 - start tracing from address stored in INIT_AD
 - displays each instruction, together with number of cycles, and register values
 - after RTS, the stack underflows: this marks the end of the program
+- it is possible to show memory dump before and/or after tracing
+
+## Usage
+
+./tracer6502 name_of_xex_file [--mem-dump-before from:to] [--mem-dump-after from:to]
+
+Addresses are hexadecimal 16-bit values; for example, 1000:1FFF.
+
+### Usage example
+
+./tracer6502 fill_screen_9.xex --mem-dump-before 3000:3020 --mem-dump-after 3000:3020
+
 
 ## TODO
 
