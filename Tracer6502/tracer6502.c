@@ -17,8 +17,10 @@
 #include "fake6502.h"
 #include "tracer6502.h"
 
+#define MEM_SIZE 65536
+
 /* Memory accessible by MOS6502, filled by zeros automatically */
-uint8_t memory[65536];
+uint8_t memory[MEM_SIZE];
 
 /* Reads one byte from emulated memory */
 /* Required by fake6502 */
@@ -492,6 +494,51 @@ void trace(void) {
     printf("Total cycles: %ld\n", total_cycles);
 }
 
+/**
+ * Prints a hexadecimal memory dump.
+ *
+ * Each output row shows up to 16 bytes, their offsets from the start of
+ * data.
+ * The range is half-open: bytes from from up to, but not
+ * including, to are printed.
+ *
+ * @param data   Pointer to the byte buffer; must not be NULL.
+ * @param length Size of the buffer in bytes.
+ * @param from   Starting byte offset, inclusive.
+ * @param to     Ending byte offset, exclusive; must be <= length and
+ *               >= from.
+ *
+ * If the pointer or range is invalid, prints an error to stderr and returns.
+ * An empty valid range produces no output.
+ */
+static void hexdump(const unsigned char *data, size_t length,
+             size_t from, size_t to)
+{
+    if (data == NULL || from > to || to > length) {
+        fprintf(stderr, "Invalid range\n");
+        return;
+    }
+    printf("Address range: %04zx - %04zx\n", from, to);
+
+    for (size_t i = from; i < to; i += 16) {
+        size_t row_end = i + 16;
+        if (row_end > to)
+            row_end = to;
+
+        printf("%04zx  ", i);
+
+        for (size_t j = i; j < i + 16; ++j) {
+            if (j < row_end)
+                printf("%02x ", data[j]);
+            else
+                printf("   ");
+        }
+        putchar('\n');
+    }
+    putchar('\n');
+}
+
+/* command line options */
 typedef struct {
     const char *input_file;
     int have_before;
@@ -647,6 +694,17 @@ int main(int argc, char **argv) {
         return status;
     }
 
+    if (opts.have_before) {
+        puts("\nMemory dump before tracing");
+        hexdump(memory, MEM_SIZE, opts.before_from, opts.before_to);
+    }
+
     trace();
+
+    if (opts.have_after) {
+        puts("\nMemory dump after tracing");
+        hexdump(memory, MEM_SIZE, opts.after_from, opts.after_to);
+    }
+
     return EXIT_SUCCESS;
 }
