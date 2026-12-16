@@ -13,7 +13,8 @@ execs := \
 	fill_screen_5.xex \
 	fill_screen_6.xex \
 	fill_screen_7.xex \
-	fill_screen_8.xex
+	fill_screen_8.xex \
+	fill_screen_9.xex
 
 traces := \
 	empty.trace \
@@ -28,7 +29,8 @@ traces := \
 	fill_screen_5.trace \
 	fill_screen_6.trace \
 	fill_screen_7.trace \
-	fill_screen_8.trace
+	fill_screen_8.trace \
+	fill_screen_9.trace
 
 all: $(execs) $(traces)
 
