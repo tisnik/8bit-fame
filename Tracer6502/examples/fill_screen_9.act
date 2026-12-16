@@ -8,14 +8,15 @@ PROC FILL()
         sta clear3    ; modifikovat adresu v instrukci STA
         lda #33       ; zapisovany znak
         ldx #5*40-1   ; ulozime o 1 mene, abychom nemuseli ucit ctenare figl s STA
+    clear:
+        dex
     clear1:
         nop           ; zde bude ulozen operacni kod instrukce STA address, x
     clear2:
         nop           ; zde bude dolni byte cilove adresy STA
     clear3:
         nop           ; zde bude horni byte cilove adresy STA
-        dex
-        bne clear1
+        bne clear
     ENDASM
 RETURN
 

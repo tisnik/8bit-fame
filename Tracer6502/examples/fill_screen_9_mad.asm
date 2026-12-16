@@ -16,22 +16,23 @@ proc_FILL:
 loc_FILL_1:
 ; 2:5 machine inline asm | ASM
         LDA #$9D                             ; $3003: A9 9D
-        STA.A loc_FILL_2                     ; $3005: 8D 16 30
+        STA.A loc_FILL_3                     ; $3005: 8D 17 30
         LDA.Z $58                            ; $3008: A5 58
-        STA.A loc_FILL_3                     ; $300A: 8D 17 30
+        STA.A loc_FILL_4                     ; $300A: 8D 18 30
         LDA.Z $59                            ; $300D: A5 59
-        STA.A loc_FILL_4                     ; $300F: 8D 18 30
+        STA.A loc_FILL_5                     ; $300F: 8D 19 30
         LDA #$21                             ; $3012: A9 21
         LDX #$C7                             ; $3014: A2 C7
 loc_FILL_2:
-        NOP                                  ; $3016: EA
+        DEX                                  ; $3016: CA
 loc_FILL_3:
         NOP                                  ; $3017: EA
 loc_FILL_4:
         NOP                                  ; $3018: EA
-        DEX                                  ; $3019: CA
+loc_FILL_5:
+        NOP                                  ; $3019: EA
         BNE loc_FILL_2                       ; $301A: D0 FA
-; 20:1 statement return | RETURN
+; 21:1 statement return | RETURN
         RTS                                  ; $301C: 60
 ; ===== END PROC FILL =====
         .BYTE $60                            ; $301D: 60
