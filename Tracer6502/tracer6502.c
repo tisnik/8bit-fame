@@ -7,6 +7,7 @@
  * see the LICENSE file in the root project directory for the full text.
  */
 
+#include <errno.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -491,20 +492,153 @@ void trace(void) {
     printf("Total cycles: %ld\n", total_cycles);
 }
 
+typedef struct {
+    const char *input_file;
+    int have_before;
+    int have_after;
+    uint16_t before_from, before_to;
+    uint16_t after_from, after_to;
+} Options;
+
+/* Parse a hexadecimal "from:to" address range.
+ * Returns 1 on success and stores the values in *from and *to;
+ * returns 0 if the text is malformed or the range is out of bounds.
+ */
+static int parse_hex_address_range(const char *input_text, uint16_t *from, uint16_t *to)
+{
+    char *end;
+    unsigned long first, last;
+
+    /* parse the first address, stopping at the colon. */
+    errno = 0;
+    first = strtoul(input_text, &end, 16);
+    if (errno != 0 || end == input_text || *end != ':') {
+        fprintf(stderr, "unable to parse start address from given range: %s\n", input_text);
+        return 0;
+    }
+
+    /* parse the second address, which must end at the string terminator. */
+    const char *second_text = end + 1;
+    errno = 0;
+    last = strtoul(second_text, &end, 16);
+    if (errno || end == second_text || *end != '\0') {
+        fprintf(stderr, "unable to parse end address from given range: %s\n", input_text);
+        return 0;
+    }
+
+    /* ensure both addresses fit in 16 bits and the range is in ascending order. */
+    if (first > 0xFFFF || last > 0xFFFF || first > last) {
+        fprintf(stderr, "start address is larger that end address\n");
+        return 0;
+    }
+
+    /* store the validated addresses in the caller's output variables. */
+    *from = (uint16_t)first;
+    *to = (uint16_t)last;
+    return 1;
+}
+
+/* Print the command-line syntax and the expected address format. */
+static void display_usage(const char *program)
+{
+    fprintf(stderr,
+        "Usage: %s name_of_xex_file "
+        "[--mem-dump-before from:to] "
+        "[--mem-dump-after from:to]\n"
+        "Addresses are hexadecimal 16-bit values; for example, 1000:1FFF.\n",
+        program);
+}
+
+/* Parse command-line arguments and fill the supplied Options structure.
+ * Returns 0 on success or EXIT_FAILURE if an argument is invalid.
+ */
+static int parse_cli_options(int argc, char *argv[], Options *opts)
+{
+    /* start after the program name; advance by one or two arguments per option. */
+    for (int i = 1; i < argc; ) {
+        /* both memory-dump options take an address range as their value. */
+        if (strcmp(argv[i], "--mem-dump-before") == 0 ||
+            strcmp(argv[i], "--mem-dump-after") == 0) {
+
+            /* remember which option was provided so its range can be stored. */
+            int is_before = strcmp(argv[i], "--mem-dump-before") == 0;
+            if (i + 1 >= argc) {
+                fprintf(stderr, "Missing address range after %s\n", argv[i]);
+                display_usage(argv[0]);
+                return EXIT_FAILURE;
+            }
+
+            /* parse and validate the range that follows the option. */
+            uint16_t from, to;
+            if (!parse_hex_address_range(argv[i + 1], &from, &to)) {
+                fprintf(stderr, "Invalid address range: %s\n", argv[i + 1]);
+                display_usage(argv[0]);
+                return EXIT_FAILURE;
+            }
+
+            /* reject duplicate options; otherwise save the selected range. */
+            if (is_before) {
+                if (opts->have_before) {
+                    fprintf(stderr, "--mem-dump-before specified more than once\n");
+                    return EXIT_FAILURE;
+                }
+                opts->have_before = 1;
+                opts->before_from = from;
+                opts->before_to = to;
+            } else {
+                if (opts->have_after) {
+                    fprintf(stderr, "--mem-dump-after specified more than once\n");
+                    return EXIT_FAILURE;
+                }
+                opts->have_after = 1;
+                opts->after_from = from;
+                opts->after_to = to;
+            }
+
+            /* consume the option and its range argument. */
+            i += 2;
+        } else if (argv[i][0] == '-') {
+            /* any unrecognized argument beginning with '-' is treated as an option. */
+            fprintf(stderr, "Unknown option: %s\n", argv[i]);
+            display_usage(argv[0]);
+            return EXIT_FAILURE;
+        } else {
+            /* accept one positional input filename and reject additional ones. */
+            if (opts->input_file) {
+                fprintf(stderr, "Unexpected extra argument: %s\n", argv[i]);
+                display_usage(argv[0]);
+                return EXIT_FAILURE;
+            }
+            opts->input_file = argv[i++];
+        }
+    }
+
+    /* an input filename is required. */
+    if (!opts->input_file) {
+        display_usage(argv[0]);
+        return EXIT_FAILURE;
+    }
+    return 0;
+}
+
 /**
  * Loads the configured XEX file and traces its execution.
  *
- * @param argc Number of command-line arguments (currently unused).
- * @param argv Command-line arguments (currently unused).
+ * @param argc Number of command-line arguments
+ * @param argv Command-line arguments
  * @return `0` on success; a nonzero status if loading or initialization fails.
  */
 int main(int argc, char **argv) {
-    if (argc != 2) {
-        fprintf(stderr, "Usage: %s <parameter>\n", argv[0]);
-        return 1;
+    /* initialize all option fields to zero, then parse the command line. */
+    Options opts = {0};
+    int result = parse_cli_options(argc, argv, &opts);
+
+    /* stop if parsing failed. */
+    if (result != 0) {
+        return result;
     }
 
-    const char *filename = argv[1];
+    const char *filename = opts.input_file;
 
     int status = read_xex_file_into_memory(filename);
 
@@ -514,5 +648,5 @@ int main(int argc, char **argv) {
     }
 
     trace();
-    return 0;
+    return EXIT_SUCCESS;
 }
