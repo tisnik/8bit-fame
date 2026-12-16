@@ -5,9 +5,9 @@ PROC FILL()
         lda 89            ; adresa zacatku VRAM (horni byte)
         sta sta_instr+2   ; modifikovat adresu v instrukci STA
         lda #33           ; zapisovany znak
-        ldx #5*40         ; ulozime o 1 mene, abychom nemuseli ucit ctenare figl s STA
+        ldx #5*40         ; pocet ukladanych znaku
     clear:
-        dex
+        dex               ; v posledni iteraci nastavi priznak Z, ten instrukce STA nemeni
     sta_instr:
         sta.a $0000, x    ; hodnota $0000 se prepise v inicializacni casti
         bne clear
