@@ -1,21 +1,15 @@
 PROC FILL()
     ASM
-        lda #$9D      ; operacni kod instrukce STA adress, X
-        sta clear1    ; prepsat prvni NOP
-        lda 88        ; adresa zacatku VRAM (spodni byte)
-        sta clear2    ; modifikovat adresu v instrukci STA
-        lda 89        ; adresa zacatku VRAM (horni byte)
-        sta clear3    ; modifikovat adresu v instrukci STA
-        lda #33       ; zapisovany znak
-        ldx #5*40-1   ; ulozime o 1 mene, abychom nemuseli ucit ctenare figl s STA
+        lda 88            ; adresa zacatku VRAM (spodni byte)
+        sta sta_instr+1   ; modifikovat adresu v instrukci STA
+        lda 89            ; adresa zacatku VRAM (horni byte)
+        sta sta_instr+2   ; modifikovat adresu v instrukci STA
+        lda #33           ; zapisovany znak
+        ldx #5*40         ; ulozime o 1 mene, abychom nemuseli ucit ctenare figl s STA
     clear:
         dex
-    clear1:
-        nop           ; zde bude ulozen operacni kod instrukce STA address, x
-    clear2:
-        nop           ; zde bude dolni byte cilove adresy STA
-    clear3:
-        nop           ; zde bude horni byte cilove adresy STA
+    sta_instr:
+        sta.a $0000, x    ; hodnota $0000 se prepise v inicializacni casti
         bne clear
     ENDASM
 RETURN

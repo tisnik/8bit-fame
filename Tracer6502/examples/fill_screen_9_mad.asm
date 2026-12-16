@@ -9,33 +9,30 @@ ACTIONC_ORIGIN = $3000
 
 ; Embedded runtime: none ($0000 bytes)
 
-; ===== PROC FILL $3000..$301D =====
+; Semantic symbols outside the emitted main segment.
+loc_FILL_3 = ACTIONC_ORIGIN + $0013
+loc_FILL_4 = ACTIONC_ORIGIN + $0014
+
+; ===== PROC FILL $3000..$3018 =====
 proc_FILL:
 ; 1:1 routine FILL | PROC FILL()
         JMP.A loc_FILL_1                     ; $3000: 4C 03 30
 loc_FILL_1:
 ; 2:5 machine inline asm | ASM
-        LDA #$9D                             ; $3003: A9 9D
-        STA.A loc_FILL_3                     ; $3005: 8D 17 30
-        LDA.Z $58                            ; $3008: A5 58
-        STA.A loc_FILL_4                     ; $300A: 8D 18 30
-        LDA.Z $59                            ; $300D: A5 59
-        STA.A loc_FILL_5                     ; $300F: 8D 19 30
-        LDA #$21                             ; $3012: A9 21
-        LDX #$C7                             ; $3014: A2 C7
+        LDA.Z $58                            ; $3003: A5 58
+        STA.A loc_FILL_3                     ; $3005: 8D 13 30
+        LDA.Z $59                            ; $3008: A5 59
+        STA.A loc_FILL_4                     ; $300A: 8D 14 30
+        LDA #$21                             ; $300D: A9 21
+        LDX #$C8                             ; $300F: A2 C8
 loc_FILL_2:
-        DEX                                  ; $3016: CA
-loc_FILL_3:
-        NOP                                  ; $3017: EA
-loc_FILL_4:
-        NOP                                  ; $3018: EA
-loc_FILL_5:
-        NOP                                  ; $3019: EA
-        BNE loc_FILL_2                       ; $301A: D0 FA
-; 21:1 statement return | RETURN
-        RTS                                  ; $301C: 60
+        DEX                                  ; $3011: CA
+        STA.A $0000,X                        ; $3012: 9D 00 00
+        BNE loc_FILL_2                       ; $3015: D0 FA
+; 15:1 statement return | RETURN
+        RTS                                  ; $3017: 60
 ; ===== END PROC FILL =====
-        .BYTE $60                            ; $301D: 60
+        .BYTE $60                            ; $3018: 60
 
 ; Atari RUNAD segment.
         ORG $02E2
