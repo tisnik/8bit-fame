@@ -108,6 +108,17 @@ int read_xex_file_into_memory(const char *filename) {
     while (index < size) {
         printf("\nCurrent index in XEX file: %ld\n", index);
 
+        /* skip optional $FF $FF headers that may precede any segment */
+        if (size - index >= 2 && bytes[index] == 0xff && bytes[index + 1] == 0xff) {
+            index += 2;
+        }
+
+        if (index >= size) {
+            puts("Segment is longer that it's declared size");
+            free(bytes);
+            break;
+        }
+
         if (size - index < 4) {
             puts("Incomplete segment header");
             free(bytes);
