@@ -505,36 +505,45 @@ void trace(void) {
  * @param data   Pointer to the byte buffer; must not be NULL.
  * @param length Size of the buffer in bytes.
  * @param from   Starting byte offset, inclusive.
- * @param to     Ending byte offset, exclusive; must be <= length and
- *               >= from.
+ * @param to     Ending byte offset, inclusive.
  *
  * If the pointer or range is invalid, prints an error to stderr and returns.
  * An empty valid range produces no output.
  */
 static void hexdump(const unsigned char *data, size_t length,
                     size_t from, size_t to) {
-    if (data == NULL || from > to || to > length) {
+    if (data == NULL) {
+        fprintf(stderr, "Atari memory was not initialized\n");
+    }
+
+    if (from > to || to >= length) {
         fprintf(stderr, "Invalid range\n");
         return;
     }
+
+    /* exclusive end; safe because to < length */
+    size_t end = to + 1;
     printf("Address range: %04zx - %04zx\n", from, to);
 
-    for (size_t i = from; i < to; i += 16) {
-        size_t row_end = i + 16;
-        if (row_end > to) {
-            row_end = to;
-        }
+    for (size_t i = from; i < end; ) {
+        /* last row might be shorter than 16 bytes */
+        size_t count = end - i < 16 ? end - i : 16;
+        size_t row_end = i + count;
 
+        /* address */
         printf("%04zx  ", i);
 
-        for (size_t j = i; j < i + 16; ++j) {
-            if (j < row_end) {
-                printf("%02x ", data[j]);
-            } else {
-                printf("   ");
-            }
+        /* print bytes on a row */
+        for (size_t j = i; j < row_end; ++j) {
+            printf("%02x ", data[j]);
+        }
+
+        /* for last row, print (optional) placeholders */
+        for (size_t j = count; j < 16; ++j) {
+            printf("   ");
         }
         putchar('\n');
+        i = row_end;
     }
     putchar('\n');
 }
