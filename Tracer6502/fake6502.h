@@ -3,7 +3,7 @@
 #include <stdint.h>
 
 extern uint16_t PC;
-extern uint8_t SP, A, X, Y, status;
+extern uint8_t SP, A, X, Y;
 void setP(uint8_t x);
 uint8_t getP(void);
 
