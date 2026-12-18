@@ -103,10 +103,10 @@ int read_xex_file_into_memory(const char *filename) {
         return 1;
     }
 
-    uint16_t index = 2;
+    long index = 2;
 
     while (index < size) {
-        printf("\nCurrent index in XEX file: %d\n", index);
+        printf("\nCurrent index in XEX file: %ld\n", index);
 
         if (size - index < 4) {
             puts("Incomplete segment header");
@@ -128,10 +128,11 @@ int read_xex_file_into_memory(const char *filename) {
             return 1;
         }
 
-        uint16_t length = segment_end_address - segment_start_address + 1;
+        /* must be long: to be able to read segment with 65536 bytes (unlikely) */
+        long length = segment_end_address - segment_start_address + 1;
 
         memcpy(memory + segment_start_address, bytes + index, length);
-        printf("Copied segment (%d bytes) into memory block $%04x..$%04x\n", length, segment_start_address, segment_end_address);
+        printf("Copied segment (%ld bytes) into memory block $%04x..$%04x\n", length, segment_start_address, segment_end_address);
 
         index += length;
     }
