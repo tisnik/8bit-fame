@@ -109,14 +109,15 @@ int read_xex_file_into_memory(const char *filename) {
         printf("\nCurrent index in XEX file: %ld\n", index);
 
         /* skip optional $FF $FF headers that may precede any segment */
-        if (size - index >= 2 && bytes[index] == 0xff && bytes[index + 1] == 0xff) {
+        /* note: the might be more such headers used (unlikely) */
+        while (size - index >= 2 && bytes[index] == 0xff && bytes[index + 1] == 0xff) {
             index += 2;
         }
 
         if (index >= size) {
             puts("Segment is longer that it's declared size");
             free(bytes);
-            break;
+            return 1;
         }
 
         if (size - index < 4) {
@@ -141,6 +142,13 @@ int read_xex_file_into_memory(const char *filename) {
 
         /* must be long: to be able to read segment with 65536 bytes (unlikely) */
         long length = segment_end_address - segment_start_address + 1;
+
+        /* check if the XEX file is truncated */
+        if (length > size - index) {
+            puts("Incomplete segment payload");
+            free(bytes);
+            return 1;
+        }
 
         memcpy(memory + segment_start_address, bytes + index, length);
         printf("Copied segment (%ld bytes) into memory block $%04x..$%04x\n", length, segment_start_address, segment_end_address);
