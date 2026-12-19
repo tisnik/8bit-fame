@@ -217,25 +217,32 @@ static const Op ops[256] = {
     /* 20 */
     [0x20] = {"JSR", ABS},
     [0x21] = {"AND", INDX},
+    [0x23] = {"RLA (!)", INDX},
     [0x24] = {"BIT", ZP},
     [0x25] = {"AND", ZP},
     [0x26] = {"ROL", ZP},
+    [0x27] = {"RLA (!)", ZP},
     [0x28] = {"PLP", IMP},
     [0x29] = {"AND", IMM},
     [0x2A] = {"ROL", ACC},
     [0x2C] = {"BIT", ABS},
     [0x2D] = {"AND", ABS},
     [0x2E] = {"ROL", ABS},
+    [0x2F] = {"RLA (!)", ABS},
 
     /* 30 */
     [0x30] = {"BMI", REL},
     [0x31] = {"AND", INDY},
+    [0x33] = {"RLA (!)", INDY},
     [0x35] = {"AND", ZPX},
     [0x36] = {"ROL", ZPX},
+    [0x37] = {"RLA (!)", ZPX},
     [0x38] = {"SEC", IMP},
     [0x39] = {"AND", ABSY},
+    [0x3B] = {"RLA (!)", ABSY},
     [0x3D] = {"AND", ABSX},
     [0x3E] = {"ROL", ABSX},
+    [0x3F] = {"RLA (!)", ABSX},
 
     /* 40 */
     [0x40] = {"RTI", IMP},
