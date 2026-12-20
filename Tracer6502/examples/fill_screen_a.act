@@ -1,0 +1,19 @@
+PROC FILL()
+    ASM
+        ldx 89            ; adresa zacatku VRAM (horni byte)
+        lda 88            ; adresa zacatku VRAM (spodni byte)
+        clc               
+        sbc #255-5*40     
+        sta clear+1       ; modifikovat adresu v instrukci STA
+        bpl no_underflow  
+        dex               
+    no_underflow:         
+        stx clear+2       ; modifikovat adresu v instrukci STA
+        lda #33           ; zapisovany znak
+        ldx #256-5*40     
+    clear:                
+        sta.a $0000, x    ; sem inicializace rutiny ulozi hodnotu argumentu
+        inx
+        bne clear         ; blizime se k nule odspoda
+    ENDASM
+RETURN
