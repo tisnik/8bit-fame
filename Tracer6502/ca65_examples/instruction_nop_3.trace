@@ -1,0 +1,34 @@
+Read XEX file of size 53 bytes
+
+Current index in XEX file: 2
+Segment start address: $3000
+Segment end address:   $3028
+Copied segment (41 bytes) into memory block $3000..$3028
+
+Current index in XEX file: 47
+Segment start address: $02e2
+Segment end address:   $02e3
+Copied segment (2 bytes) into memory block $02e2..$02e3
+
+Atari memory has been initialized
+Start address: $3000
+PC=3000 SP=01FD A=00 X=00 Y=00 P=20 initial state
+PC=3001 SP=01FD A=00 X=00 Y=00 P=20 cycles=2 3000  NOP
+PC=3003 SP=01FD A=00 X=00 Y=00 P=20 cycles=3 3001  NOP (!) $00
+PC=3005 SP=01FD A=00 X=00 Y=00 P=20 cycles=4 3003  NOP (!) $00,X
+PC=3007 SP=01FD A=00 X=00 Y=00 P=20 cycles=4 3005  NOP (!) $00,X
+PC=3009 SP=01FD A=00 X=00 Y=00 P=20 cycles=3 3007  NOP (!) $00
+PC=300B SP=01FD A=00 X=00 Y=00 P=20 cycles=4 3009  NOP (!) $00,X
+PC=300D SP=01FD A=00 X=00 Y=00 P=20 cycles=3 300B  NOP (!) $00
+PC=300F SP=01FD A=00 X=00 Y=00 P=20 cycles=4 300D  NOP (!) $00,X
+PC=3011 SP=01FD A=00 X=00 Y=00 P=20 cycles=4 300F  NOP (!) $00,X
+PC=3013 SP=01FD A=00 X=00 Y=00 P=20 cycles=4 3011  NOP (!) $00,X
+PC=3016 SP=01FD A=00 X=00 Y=00 P=20 cycles=4 3013  NOP (!) $0000
+PC=3019 SP=01FD A=00 X=00 Y=00 P=20 cycles=4 3016  NOP (!) $0000,X
+PC=301C SP=01FD A=00 X=00 Y=00 P=20 cycles=4 3019  NOP (!) $0000,X
+PC=301F SP=01FD A=00 X=00 Y=00 P=20 cycles=4 301C  NOP (!) $0000,X
+PC=3022 SP=01FD A=00 X=00 Y=00 P=20 cycles=4 301F  NOP (!) $0000,X
+PC=3025 SP=01FD A=00 X=00 Y=00 P=20 cycles=4 3022  NOP (!) $0000,X
+PC=3028 SP=01FD A=00 X=00 Y=00 P=20 cycles=4 3025  NOP (!) $0000,X
+PC=0001 SP=01FF A=00 X=00 Y=00 P=20 cycles=6 3028  RTS
+Total cycles: 69
