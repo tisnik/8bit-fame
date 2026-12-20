@@ -1,0 +1,25 @@
+Read XEX file of size 30 bytes
+
+Current index in XEX file: 2
+Segment start address: $3000
+Segment end address:   $3011
+Copied segment (18 bytes) into memory block $3000..$3011
+
+Current index in XEX file: 24
+Segment start address: $02e2
+Segment end address:   $02e3
+Copied segment (2 bytes) into memory block $02e2..$02e3
+
+Atari memory has been initialized
+Start address: $3000
+PC=3000 SP=01FD A=00 X=00 Y=00 P=20 initial state
+PC=3001 SP=01FD A=00 X=00 Y=00 P=20 cycles=2 3000  NOP
+PC=3003 SP=01FD A=00 X=00 Y=00 P=20 cycles=3 3001  NOP (!) $14
+PC=3005 SP=01FD A=00 X=00 Y=00 P=20 cycles=4 3003  NOP (!) $44,X
+PC=3007 SP=01FD A=00 X=00 Y=00 P=20 cycles=4 3005  NOP (!) $64,X
+PC=3009 SP=01FD A=00 X=00 Y=00 P=20 cycles=4 3007  NOP (!) $D4,X
+PC=300B SP=01FD A=00 X=00 Y=00 P=20 cycles=4 3009  NOP (!) $0C,X
+PC=300E SP=01FD A=00 X=00 Y=00 P=20 cycles=4 300B  NOP (!) $5C3C,X
+PC=3011 SP=01FD A=00 X=00 Y=00 P=20 cycles=4 300E  NOP (!) $FCDC,X
+PC=0001 SP=01FF A=00 X=00 Y=00 P=20 cycles=6 3011  RTS
+Total cycles: 35
